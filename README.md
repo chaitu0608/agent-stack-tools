@@ -18,12 +18,14 @@ or point `AGENT_STACK_DATA` at another copy of `tools.mjs`.
 | `build-mirror.sh` | Copies an upstream checkout, drops the owners' GitHub setup (CODEOWNERS, funding, templates, their CI), keeps LICENSE and NOTICE, then commits in steps: source, docs, maintainer files, secret-scan workflow, guide, skill, README header. |
 | `repo-files.mjs` | Writes the added files: `AGENT-STACK.md`, the Claude Code skill, CODEOWNERS/CONTRIBUTING, the gitleaks workflow and the README header. |
 | `run-all.sh` | Runs `build-mirror.sh` for every tool. Set `AGENT_STACK_WORK` to a folder with `mirrors/` (upstream clones) and `repos/` (output). |
+| `diff-upstream.py` | File-by-file comparison of a copy with its upstream checkout: removed, added, modified, identical. |
+| `write-changes.py` | Writes `CHANGES-FROM-UPSTREAM.md` from that diff, pinned to the exact upstream commit, including files edited in place. |
 
 ```bash
 mirror/build-mirror.sh mem0 mem0 mem0ai/mem0 ./mirrors/mem0 ./repos "Memory layer for agents."
 ```
 
-Repos with commercially licensed parts are trimmed (Langfuse's `ee/` folders are left out), and repos without a licence are not copied.
+Repos with commercially licensed parts are trimmed (Langfuse's `ee/` folders are left out), and repos without a licence are not copied. After building, check that every file upstream tracks is tracked in the copy too: an upstream `.gitignore` can hide tracked files from `git add -A`.
 
 ## verify/ — test a repo with its own suite
 
