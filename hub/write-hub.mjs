@@ -9,6 +9,8 @@ const { tools, layers, OWNER } = await import(DATA);
 const [hub, V] = process.argv.slice(2);
 const notes = JSON.parse(fs.readFileSync(path.join(V, 'notes.json'), 'utf8'));
 const repoOf = (t) => t.repo;
+// copies kept private: Langfuse (ee/ code left out, cannot build from source) and AI Flow Kit (a renamed Genkit)
+const PRIVATE = new Set(['langfuse', 'ai-flow-kit', 'llm-wiki']);
 const res = (repo) => {
   const f = path.join(V, 'res', `${repo}.txt`);
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split(/\n(?=(?:PASS|FAIL))/).filter((x) => /^(PASS|FAIL)/.test(x)).map((l) => { const [r, name, , ...cmd] = l.split(' | '); return { r: r.trim(), name: name.trim(), cmd: cmd.join(' | ').replace(/'?\/(private\/tmp|tmp|Users)\/[^\s']*\/verify\/([^\s']+)'?/g, '$2') }; }) : [];
@@ -32,7 +34,7 @@ ${t.tagline}
 ## Get it
 
 \`\`\`bash
-${t.gist ? `git clone ${t.url}.git llm-wiki   # the original idea file` : `gh repo clone ${OWNER}/${t.repo}\ncd ${t.repo}`}
+${t.gist ? `git clone ${t.url}.git llm-wiki   # the original idea file` : PRIVATE.has(t.repo) ? `git clone https://github.com/${t.upstream}.git   # the official repository` : `gh repo clone ${OWNER}/${t.repo}\ncd ${t.repo}`}
 \`\`\`
 
 ## Use it
@@ -66,6 +68,7 @@ ${steps.map((s) => `| ${s.name} | ${s.r.startsWith('PASS') ? 'PASS' : s.r.starts
 ${n.summary ? `**Result:** ${n.summary}\n` : ''}${n.skipped ? `\n**Not tested here:** ${n.skipped}\n` : ''}
 ## In the repo
 
+${PRIVATE.has(t.repo) ? '> My copy of this one is private. Use the official repository above; the guide and skill below are also on the Agent Stack site.\n\n' : ''}- \`CHANGES-FROM-UPSTREAM.md\` — the exact upstream commit and every file that differs
 - \`AGENT-STACK.md\` — how it fits a swarm
 - \`TESTING.md\` — full test report with output
 - \`.claude/skills/${t.slug}/SKILL.md\` — Claude Code skill (installed as \`agentstack-${t.slug}\`)
@@ -97,7 +100,7 @@ npx github:${OWNER}/agent-stack skills
 gh repo clone ${OWNER}/<repo>
 \`\`\`
 
-Each repo contains \`AGENT-STACK.md\` (how to use it in a swarm), \`TESTING.md\` (how it tested) and a Claude Code skill.
+Each public copy contains \`CHANGES-FROM-UPSTREAM.md\` (the exact upstream commit and every file that differs), \`AGENT-STACK.md\` (how to use it in a swarm), \`TESTING.md\` (how it tested) and a Claude Code skill. Langfuse and AI Flow Kit are listed with their official repositories.
 
 ## All repos
 ${rows.join('\n')}
