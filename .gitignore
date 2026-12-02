@@ -1,0 +1,7 @@
+verify/work/
+verify/logs/
+verify/res/
+verify/notes.json
+verify/pnpm/
+node_modules/
+.DS_Store
