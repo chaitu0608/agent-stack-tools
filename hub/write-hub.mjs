@@ -9,8 +9,9 @@ const { tools, layers, OWNER } = await import(DATA);
 const [hub, V] = process.argv.slice(2);
 const notes = JSON.parse(fs.readFileSync(path.join(V, 'notes.json'), 'utf8'));
 const repoOf = (t) => t.repo;
-// copies kept private: Langfuse (ee/ code left out, cannot build from source) and AI Flow Kit (a renamed Genkit)
-const PRIVATE = new Set(['langfuse', 'ai-flow-kit', 'llm-wiki']);
+// copies kept private: Langfuse (ee/ code left out), AI Flow Kit (a renamed Genkit), llm-wiki (no licence),
+// and gitleaks, promptfoo, magika (their test data holds sample keys that secret scanners flag)
+const PRIVATE = new Set(['langfuse', 'ai-flow-kit', 'llm-wiki', 'gitleaks', 'promptfoo', 'magika']);
 const res = (repo) => {
   const f = path.join(V, 'res', `${repo}.txt`);
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split(/\n(?=(?:PASS|FAIL))/).filter((x) => /^(PASS|FAIL)/.test(x)).map((l) => { const [r, name, , ...cmd] = l.split(' | '); return { r: r.trim(), name: name.trim(), cmd: cmd.join(' | ').replace(/'?\/(private\/tmp|tmp|Users)\/[^\s']*\/verify\/([^\s']+)'?/g, '$2') }; }) : [];
@@ -100,7 +101,7 @@ npx github:${OWNER}/agent-stack skills
 gh repo clone ${OWNER}/<repo>
 \`\`\`
 
-Each public copy contains \`CHANGES-FROM-UPSTREAM.md\` (the exact upstream commit and every file that differs), \`AGENT-STACK.md\` (how to use it in a swarm), \`TESTING.md\` (how it tested) and a Claude Code skill. Langfuse and AI Flow Kit are listed with their official repositories.
+Each public copy contains \`CHANGES-FROM-UPSTREAM.md\` (the exact upstream commit and every file that differs), \`AGENT-STACK.md\` (how to use it in a swarm), \`TESTING.md\` (how it tested) and a Claude Code skill. Langfuse, AI Flow Kit, gitleaks, promptfoo and Magika are listed with their official repositories.
 
 ## All repos
 ${rows.join('\n')}
